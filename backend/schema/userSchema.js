@@ -1,18 +1,43 @@
 const mongoose = require('mongoose');
+const bcrypt = require('bcrypt');
 
-const todoSchema = new mongoose.Schema({
-    title:{
-        type: String,
-        required: [true, "Title is required"],
-        trim:true,
+const userschema = new mongoose.Schema({
+    fullname : {
+        type : String,
+        required : [true, "Fullname should be present"],
+        trim: true,
     },
-    description: {
+    username: {
         type: String,
-        required: [true, "Description is required"],
-        trim: true
+        required : [true, "username is required"],
+        trim : true,
+    },
+    password: {
+        type: String,
+        required : [true, "password is required"],
+        select: false,
+        trim : true,
+    },
+    todo: {
+        type: [mongoose.Schema.Types.ObjectId],
+        ref : 'TodoCollection',
+        default : []
     }
 },{
     timestamps: true
 });
 
-module.exports = mongoose.model('Todocollection',todoSchema);
+
+userschema.pre('save', async function (next) {
+
+    if (!this.isModified('password')) return ;
+
+    this.password = await bcrypt.hash(this.password, 10);
+});
+
+userschema.methods.matchPassword = async function (enteredPassword) {
+    return await bcrypt.compare(enteredPassword, this.password);
+};
+
+
+module.exports = mongoose.model('UserCollection',userschema);

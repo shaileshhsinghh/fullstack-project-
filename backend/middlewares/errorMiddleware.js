@@ -5,7 +5,6 @@ const errorhandler = (err,req,res,next)=>{
 
     res.json({
         success:false,
-        statusCode: statusCode,
         message: err.message || "Internal Server Error"
     });
 };

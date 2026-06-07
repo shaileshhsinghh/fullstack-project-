@@ -1,25 +1,38 @@
-const Todo = require('../schema/userSchema');
+const Todo = require('../schema/TodoSchema');
+const User = require('../schema/userSchema');
+const jwt = require('jsonwebtoken');
+
 
 const createTodo = async (req, res, next) => {
     try {
         const { title, description } = req.body;
 
-        const todo = await Todo.create({ title, description });
+        const {_id: userId} = req.user;
+
+        const todo = await Todo.create({ title, description, createdBy: userId });
+  
+
+        await User.findByIdAndUpdate(
+            userId,
+            { $push: { todo: todo._id } }
+        );
+
 
         res.status(201).json({
             success: true,
             data: todo
         });
     } catch (err) {
-
         next(err);
-
     }
 };
 
 const getAllTodo = async (req, res, next) => {
     try {
-        const todos = await Todo.find();
+
+        const{_id:userId} = req.user;
+        
+        const todos = await Todo.find({createdBy: userId});
 
         res.status(200).json({
             success: true,
@@ -34,14 +47,12 @@ const getAllTodo = async (req, res, next) => {
 const editTodo = async (req, res, next) => {
     try {
         const { id } = req.params;
+        const { title, description } = req.body; 
 
         const updatedTodo = await Todo.findByIdAndUpdate(
             id,
-            req.body,
-            {
-                new: true,
-                runValidators: true
-            }
+            { title, description },
+            { new: true, runValidators: true }
         );
 
         if (!updatedTodo) {
@@ -54,9 +65,7 @@ const editTodo = async (req, res, next) => {
             data: updatedTodo
         });
     } catch (err) {
-
         next(err);
-
     }
 };
 
@@ -71,16 +80,19 @@ const deleteTodo = async (req, res, next) => {
             throw new Error("Todo not found");
         }
 
+        
+        await User.findByIdAndUpdate(todo.createdBy, {
+            $pull: { todo: todo._id }
+        });
+
         res.status(200).json({
             success: true,
             message: "Todo deleted"
         });
     } catch (err) {
-
         next(err);
-
     }
 };
 
 
-module.exports = { createTodo, editTodo, getAllTodo, deleteTodo};
+module.exports = { createTodo, editTodo, getAllTodo, deleteTodo };
