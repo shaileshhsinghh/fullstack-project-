@@ -39,7 +39,7 @@ const loginUser = async (req, res, next) => {
             });
         } else {
             res.status(401);
-            throw new Error("Invalid email or password");
+            throw new Error("Invalid Username or password");
         }
     } catch (err) {
         next(err);

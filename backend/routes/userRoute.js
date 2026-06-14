@@ -14,7 +14,7 @@ router.delete('/todo/:id',Authorisation, deleteTodo);
 
 router.post('/register',registerUser);
 
-router.get('/login',loginUser);
+router.post('/login',loginUser);
 
 
 
