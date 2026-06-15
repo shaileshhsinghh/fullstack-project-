@@ -8,6 +8,14 @@ const Dashboard = () => {
     description: "",
   });
 
+  const [doneTodos, setDoneTodos] = useState([]);
+
+  const toggleDone = (id) => {
+    setDoneTodos((prev) =>
+      prev.includes(id) ? prev.filter((d) => d !== id) : [...prev, id]
+    );
+  };
+
   const navigate = useNavigate();
 
   const handleChange = (e) => {
@@ -70,27 +78,9 @@ const Dashboard = () => {
     }
   };
 
-//   const handleEdit = async(todoId) => {
-//      try {
-//       const token = localStorage.getItem("token");
-
-//       const response = await fetch(`http://localhost:3000/api/todo/${todoId}`, {
-//         method: "PATCH",
-//         headers: {
-//           Authorization: `Bearer ${token}`,
-//         },
-//       });
-
-//       if (!response.ok) throw new Error("Failed to delete Todo");
-
-//       setData((prev) => ({
-//         count: prev.count - 1,
-//         data: prev.data.filter((todo) => todo._id !== todoId),
-//       }));
-//     } catch (error) {
-//       console.error("Error deleting todo:", error);
-//     }
-//   };
+  const handleEdit = async (todo) => {
+    navigate(`/edit/${todo._id}`, { state: { todo } });
+  };
 
   const handleDelete = async (todoId) => {
     try {
@@ -263,6 +253,8 @@ const Dashboard = () => {
                 <p className="text-[11px] tracking-widest uppercase text-gray-300">No todos yet</p>
               </div>
             ) : (
+              // Replace your todo list map section with this
+
               <div className="space-y-3">
                 {data.data.map((todo, index) => (
                   <div
@@ -270,21 +262,49 @@ const Dashboard = () => {
                     className="border border-black/10 hover:border-black rounded-sm p-4 transition-all group"
                   >
                     <div className="flex items-start gap-3">
+
+                      {/* Checkbox */}
+                      <button
+                        onClick={() => toggleDone(todo._id)}
+                        className={`mt-0.5 w-4 h-4 shrink-0 border rounded-sm flex items-center justify-center transition-all ${doneTodos.includes(todo._id)
+                          ? "bg-black border-black"
+                          : "border-black/30 hover:border-black"
+                          }`}
+                      >
+                        {doneTodos.includes(todo._id) && (
+                          <svg className="w-2.5 h-2.5 text-white" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                          </svg>
+                        )}
+                      </button>
+
+                      {/* Index */}
                       <span className="text-[10px] font-mono text-gray-300 mt-0.5 shrink-0">
                         {String(index + 1).padStart(2, "0")}
                       </span>
 
                       <div className="flex-1 min-w-0">
-                        <h3 className="text-sm font-medium text-black tracking-tight">{todo.title}</h3>
+                        <h3 className={`text-sm font-medium tracking-tight transition-all ${doneTodos.includes(todo._id)
+                          ? "line-through text-gray-300"
+                          : "text-black"
+                          }`}>
+                          {todo.title}
+                        </h3>
                         {todo.description && (
-                          <p className="text-xs text-gray-400 mt-1 font-mono leading-relaxed">{todo.description}</p>
+                          <p className={`text-xs mt-1 font-mono leading-relaxed transition-all ${doneTodos.includes(todo._id)
+                            ? "line-through text-gray-200"
+                            : "text-gray-400"
+                            }`}>
+                            {todo.description}
+                          </p>
                         )}
 
                         <div className="flex items-center gap-2 mt-3">
                           {/* Edit */}
                           <button
-                            onClick={() => handleEdit(todo._id)}
-                            className="flex items-center gap-1.5 px-3 py-1.5 border border-black/20 hover:border-black rounded-sm text-[10px] tracking-[0.1em] uppercase text-gray-500 hover:text-black transition-all active:scale-95"
+                            onClick={() => handleEdit(todo)}
+                            disabled={doneTodos.includes(todo._id)}
+                            className="flex items-center gap-1.5 px-3 py-1.5 border border-black/20 hover:border-black rounded-sm text-[10px] tracking-[0.1em] uppercase text-gray-500 hover:text-black transition-all active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:border-black/20 disabled:hover:text-gray-500"
                           >
                             <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487z" />

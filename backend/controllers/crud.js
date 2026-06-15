@@ -52,7 +52,7 @@ const editTodo = async (req, res, next) => {
         const updatedTodo = await Todo.findByIdAndUpdate(
             id,
             { title, description },
-            { new: true, runValidators: true }
+            {  runValidators: true }
         );
 
         if (!updatedTodo) {
